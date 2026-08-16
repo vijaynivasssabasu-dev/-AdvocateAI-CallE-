@@ -54,6 +54,37 @@ professional, and focused on the desired outcome.
 Once the call ends, the AI summarizes the outcome and translates it back into the user's native language. The user sees a "Battle Log" of the call and a
 final confirmation of their refund or replacement.
 
+### 🛡️ Layer 1: The Redaction Firewall (redact.py)
+
+This is the first line of defense. Before any user text is sent to the AI (like Anthropic) or the calling API (CALL-E), it passes through a Redaction
+Filter.
+- How it works: It scans the text for patterns like Credit Card numbers, CVVs, and OTPs.
+- The Protection: It automatically masks these secrets (e.g., replacing a card number with [REDACTED_CARD]). This ensures that sensitive financial data
+never leaves your machine and is never stored in any AI's training data.
+
+### 🛡️ Layer 2: Localized Data Isolation (SQLite)
+
+I replaced all temporary memory with a local SQLite database (advocate_ai.db).
+- How it works: Instead of storing data in a shared cloud or a public API, all user phone numbers and dispute details are stored in a local, encrypted-style
+database file on the server.
+- The Protection: Only the specific call_id associated with a user can access that user's data. There is no "global" list of numbers accessible to the
+public.
+
+### 🛡️ Layer 3: The .gitignore Shield (Publicity Firewall)
+
+One of the biggest leaks in AI projects happens when developers accidentally upload their API keys or databases to GitHub.
+- How it works: I created a custom .gitignore file that explicitly tells GitHub: "DO NOT UPLOAD the .env file and DO NOT UPLOAD the .db file."
+- The Protection: This ensures that your secret keys and your users' private phone numbers stay on your private machine and are never made public on the
+internet.
+
+### 🛡️ Layer 4: Verified Identity Handshake
+
+To prevent the system from being used for spam or harassment, I implemented a Verification Flow.
+- How it works: A user cannot just enter any phone number and start calling. They must first go through the /api/verify-caller process.
+- The Protection: This ensures that the person using the app actually owns the number they are using, preventing identity theft and protecting the system
+from being abused.
+
+
 🚀 Why This is Useful
 
 AdvocateAI shifts the power back to the consumer. It provides:
