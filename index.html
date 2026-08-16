@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdvocateAI — Your Personal Consumer Rights Agent</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+  }
+  body { 
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; 
+    background-color: var(--bg); 
+    color: var(--text-main); 
+    margin: 0; 
+    padding: 0; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  header { 
+    width: 100%; 
+    background: var(--card-bg); 
+    border-bottom: 1px solid var(--border); 
+    padding: 1rem 2rem; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+    box-sizing: border-box;
+  }
+  .logo { font-weight: 800; font-size: 1.5rem; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+  .container { max-width: 900px; width: 95%; margin: 2rem auto; }
+  .card { 
+    background: var(--card-bg); 
+    border: 1px solid var(--border); 
+    border-radius: 12px; 
+    padding: 1.5rem; 
+    margin-bottom: 1.5rem; 
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1); 
+  }
+  .card-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+  
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .full-width { grid-column: span 2; }
+  
+  label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+  input, select, textarea { 
+    width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; 
+    font-size: 0.95rem; box-sizing: border-box; font-family: inherit;
+  }
+  textarea { resize: vertical; }
+  
+  button { 
+    background: var(--primary); color: white; border: none; padding: 12px 24px; 
+    border-radius: 6px; font-weight: 600; cursor: pointer; transition: background 0.2s;
+    font-size: 1rem;
+  }
+  button:hover { background: var(--primary-dark); }
+  button:disabled { background: var(--text-muted); cursor: not-allowed; }
+  .btn-secondary { background: #e2e8f0; color: var(--text-main); margin-right: 10px; }
+  .btn-secondary:hover { background: #cbd5e1; }
+
+  #verificationStatus { 
+    display: inline-block; padding: 4px 12px; border-radius: 20px; 
+    font-size: 0.8rem; font-weight: 600; margin-left: 10px;
+  }
+  .status-verified { background: #dcfce7; color: #166534; }
+  .status-unverified { background: #fee2e2; color: #991b1b; }
+
+  .battle-log { 
+    background: #1e293b; color: #f1f5f9; 
+    padding: 1rem; border-radius: 8px; font-family: 'Courier New', monospace; 
+    font-size: 0.85rem; max-height: 300px; overflow-y: auto; line-height: 1.5;
+  }
+  .log-entry { margin-bottom: 8px; border-bottom: 1px solid #334155; padding-bottom: 4px; }
+  .log-ts { color: #94a3b8; margin-right: 8px; }
+  .log-type { font-weight: bold; color: #38bdf8; }
+  
+  .result-card { 
+    display: none; border-left: 4px solid var(--primary);
+    animation: fadeIn 0.3s ease-in;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  
+  .badge { padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; }
+  .badge-success { background: var(--success); color: white; }
+  .badge-warning { background: var(--warning); color: white; }
+  .badge-danger { background: var(--danger); color: white; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo">🛡️ AdvocateAI</div>
+    <div id="userIdentity">
+      <input type="text" id="userPhone" placeholder="+91..." style="width: 150px; display: inline-block; margin-right: 10px;">
+      <button class="btn-secondary" onclick="verifyNumber()">Verify</button>
+      <span id="verificationStatus" class="status-unverified">Unverified</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div class="card-title">🚀 Launch New Dispute</div>
+      <div class="form-grid">
+        <div>
+          <label>Your Language</label>
+          <select id="userLocale">
+            <option value="te-IN">Telugu</option>
+            <option value="hi-IN">Hindi</option>
+            <option value="en-US" selected>English</option>
+            <option value="ml-IN">Malayalam</option>
+            <option value="ta-IN">Tamil</option>
+            <option value="kn-IN">Kannada</option>
+            <option value="de-DE">German</option>
+            <option value="ja-JP">Japanese</option>
+            <option value="fr-FR">French</option>
+            <option value="es-MX">Spanish</option>
+          </select>
+        </div>
+        <div>
+          <label>Company to Call</label>
+          <input id="companyName" placeholder="e.g. Flipkart, Amazon">
+        </div>
+        <div>
+          <label>Company Phone (E.164)</label>
+          <input id="companyPhone" placeholder="+91...">
+        </div>
+        <div>
+          <label>Company Region</label>
+          <select id="companyRegion">
+            <option value="IN" selected>India</option>
+            <option value="US">USA</option>
+            <option value="DE">Germany</option>
+            <option value="JP">Japan</option>
+            <option value="FR">France</option>
+            <option value="MX">Mexico</option>
+            <option value="BR">Brazil</option>
+            <option value="VN">Vietnam</option>
+            <option value="AE">UAE</option>
+            <option value="GB">UK</option>
+          </select>
+        </div>
+        <div>
+          <label>Order / Ticket ID</label>
+          <input id="orderId" placeholder="e.g. OD123456789">
+        </div>
+        <div>
+          <label>Desired Outcome</label>
+          <input id="desiredOutcome" placeholder="e.g. Full Refund, Replacement">
+        </div>
+        <div class="full-width">
+          <label>Describe the Problem (Your native language)</label>
+          <textarea id="problemDesc" rows="4" placeholder="Explain what happened..."></textarea>
+        </div>
+      </div>
+      <button id="submitBtn" style="width:100%; margin-top:1.5rem;" onclick="launchDispute()">Launch AI Advocate</button>
+    </div>
+
+    <div id="resultCard" class="card result-card">
+      <div class="card-title">⚖️ Dispute Progress</div>
+      <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <div id="callStatus">Status: <span class="badge badge-warning">Pending</span></div>
+        <div id="callIdDisplay" style="font-size: 0.8rem; color: var(--text-muted);"></div>
+      </div>
+      
+      <div style="margin-bottom: 1rem;">
+        <label>Strategy Sent to AI:</label>
+        <div id="strategyText" style="font-style: italic; font-size: 0.9rem; background: #f1f5f9; padding: 10px; border-radius: 6px; border: 1px solid var(--border);"></div>
+      </div>
+
+      <label>Battle Log (Live Events):</label>
+      <div id="battleLog" class="battle-log"></div>
+
+      <div id="finalResult" style="display:none; margin-top: 1.5rem; padding: 1rem; background: #eff6ff; border-radius: 8px; border: 1px solid #bfdbfe;">
+        <div class="card-title" style="color: var(--primary);">✅ Final Resolution</div>
+        <div id="resolutionText" style="font-weight: 600; font-size: 1.1rem; margin-bottom: 8px;"></div>
+        <div id="resolutionDetails" style="font-size: 0.9rem; color: var(--text-muted);"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let currentCallId = null;
+  let pollInterval = null;
+
+  async function verifyNumber() {
+    const phone = document.getElementById('userPhone').value;
+    if(!phone) { alert('Please enter your phone number'); return; }
+    
+    try {
+      const resp = await fetch('/api/verify-caller', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, 
+        body: JSON.stringify({ phone_number: phone, locale: 'en-US' })
+      });
+      const data = await resp.json();
+      if(resp.ok) {
+        document.getElementById('verificationStatus').textContent = 'Verified';
+        document.getElementById('verificationStatus').className = 'status-verified';
+        alert('Your number is now verified as your Caller ID!');
+      } else {
+        alert('Error: ' + (data.detail || 'Verification failed'));
+      }
+    } catch(e) { alert('Connection error: ' + e); }
+  }
+
+  async function launchDispute() {
+    const btn = document.getElementById('submitBtn');
+    const resultCard = document.getElementById('resultCard');
+    
+    const body = {
+      user_phone: document.getElementById('userPhone').value,
+      user_locale: document.getElementById('userLocale').value,
+      company_name: document.getElementById('companyName').value,
+      company_phone: document.getElementById('companyPhone').value,
+      company_region: document.getElementById('companyRegion').value,
+      order_id: document.getElementById('orderId').value,
+      problem_description: document.getElementById('problemDesc').value,
+      desired_outcome: document.getElementById('desiredOutcome').value,
+    };
+
+    if(!body.user_phone || !body.company_phone || !body.problem_description) {
+      alert('Please fill in all required fields (Phone, Company Phone, and Problem)');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Consulting Advocate...';
+    
+    try {
+      const resp = await fetch('/api/compose', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+      });
+      const data = await resp.json();
+      
+      if(!resp.ok) {
+        alert('Error: ' + (data.detail || JSON.stringify(data)));
+        btn.disabled = false;
+        btn.textContent = 'Launch AI Advocate';
+        return;
+      }
+
+      currentCallId = data.call_id;
+      resultCard.style.display = 'block';
+      document.getElementById('callIdDisplay').textContent = 'ID: ' + currentCallId;
+      document.getElementById('strategyText').textContent = data.strategy_brief;
+      
+      updateStatus(data.status);
+      startPolling();
+    } catch(e) { gerçek: 'Error: ' + e; }
+  }
+
+  function updateStatus(status) {
+    const statusEl = document.getElementById('callStatus');
+    const badge = statusEl.querySelector('.badge');
+    badge.textContent = status;
+    if(status === 'completed') badge.className = 'badge badge-success';
+    else if(status === 'refused') badge.className = 'badge badge-danger';
+    else badge.className = 'badge badge-warning';
+  }
+
+  async function startPolling() {
+    const log = document.getElementById('battleLog');
+    log.innerHTML = '';
+    
+    pollInterval = setInterval(async () => {
+      try {
+        const resp = await fetch(`/api/calls/${currentCallId}`);
+        const data = await resp.json();
+        
+        updateStatus(data.status);
+        
+        if(data.events) {
+          const eventHtml = data.events.map(ev => `<div class="log-entry"><span class="log-ts">${new Date(ev.ts * 1000).toLocaleTimeString()}</span> <span class="log-type">[${ev.type}]</span> ${ev.detail || ''}</div>`).join('');
+          log.innerHTML = eventHtml;
+        }
+
+        if(data.status === 'completed' || data.status === 'refused') {
+          clearInterval(pollInterval);
+          fetchFinalResult();
+        }
+      } catch(e) { console.error('Poll error', e); }
+    }, 3000);
+  }
+
+  async function fetchFinalResult() {
+    const resResp = await fetch(`/api/calls/${currentCallId}/result`);
+    const res = await resResp.json();
+    
+    document.getElementById('finalResult').style.display = 'block';
+    document.getElementById('resolutionText').textContent = res.result_summary_translated || 'No summary available';
+    document.getElementById('resolutionDetails').textContent = 'Outcome: ' + (res.structured_result?.outcome || 'Unknown') + 
+                                                                (res.structured_result?.ticket_number ? ' | Ticket: ' + res.structured_result.ticket_number : '');
+  }
+</script>
+</body>
+</html>
